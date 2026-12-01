@@ -60,9 +60,9 @@ test('catalogo, archivio, traduzione e generazione senza sovrascrittura', async 
   const folder = await temporary(t);
   const { target, solutionName } = await createProject(client, details, 'cpp', 'en-GB', folder, 'Demo progetto');
   assert.equal(solutionName, 'demo_grader.cpp');
-  assert.deepEqual((await fs.readdir(target)).sort(), ['CMakeLists.txt', 'demo_grader.cpp', 'grader.cpp', 'input10.txt', 'input2.txt', 'olinfo.xml', 'output10.txt', 'output2.txt', 'testo.pdf']);
-  assert.equal(await fs.readFile(path.join(target, 'input2.txt'), 'utf8'), '2 2\n');
-  assert.equal(await fs.readFile(path.join(target, 'output2.txt'), 'utf8'), '4\n');
+  assert.deepEqual((await fs.readdir(target)).sort(), ['CMakeLists.txt', 'Input', 'demo_grader.cpp', 'grader.cpp', 'olinfo.xml', 'testo.pdf']);
+  assert.equal(await fs.readFile(path.join(target, 'Input', 'input2.txt'), 'utf8'), '2 2\n');
+  assert.equal(await fs.readFile(path.join(target, 'Input', 'output2.txt'), 'utf8'), '4\n');
   assert.equal(await fs.readFile(path.join(target, 'testo.pdf'), 'utf8'), '%PDF-English');
   await assert.rejects(createProject(client, details, 'cpp', 'it-IT', folder, 'Demo progetto'), /Esiste già/);
   await assert.rejects(createProject(client, details, 'cpp', 'it-IT', folder, '../escape'), /nome cartella/);

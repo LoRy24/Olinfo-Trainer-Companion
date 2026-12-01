@@ -4,6 +4,7 @@ const { isHeader, samplePair, codeLanguage, sampleInfo } = require('./training')
 const { projectXml, shortTaskId, extensions } = require('./project-link');
 
 const native = new Set(['c', 'cpp']);
+const sampleDir = 'Input';
 
 function projectPath(parent, name) {
   if (typeof parent !== 'string' || !path.isAbsolute(parent)) throw new Error('Scegli una cartella di destinazione.');
@@ -96,7 +97,8 @@ async function createProject(client, details, language, locale, parent, name) {
     if (!/^[a-z0-9_][a-z0-9_.-]*$/i.test(file.name)) continue;
     const sameLanguage = language !== 'output' && codeLanguage(file.name) === language;
     if (sameLanguage || sampleInfo(file.name) || /\.txt$/i.test(file.name)) {
-      content.set(file.name, await client.asset(file));
+      const destination = !sameLanguage && sampleInfo(file.name) ? sampleDir + '/' + file.name : file.name;
+      if (!content.has(destination)) content.set(destination, await client.asset(file));
     }
   }
 
@@ -114,13 +116,14 @@ content.set('olinfo.xml', projectXml({ task: details.id, language, source: solut
   try {
     for (const [file, data] of content) {
       const location = path.join(target, file);
+      await fs.mkdir(path.dirname(location), { recursive: true });
       const handle = await fs.open(location, 'wx');
       created.push(location);
       try { await handle.writeFile(data); } finally { await handle.close(); }
     }
   } catch (error) {
     await Promise.allSettled(created.map(file => fs.unlink(file)));
-    await fs.rmdir(target).catch(() => {});
+    await fs.rm(target, { recursive: true, force: true }).catch(() => {});
     throw error;
   }
   return { target, solutionName };

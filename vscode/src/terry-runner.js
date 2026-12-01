@@ -23,6 +23,7 @@ async function execute(commands, args, directory, label, input, toolDirectory) {
     const stdin = input && await fs.open(input, 'r');
     if (stdin) handles.push(stdin);
     const env = { ...process.env };
+    env.NO_COLOR = '1';
     if (toolDirectory) {
       const pathKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH') || 'PATH';
       env[pathKey] = toolDirectory + path.delimiter + (env[pathKey] || '');
