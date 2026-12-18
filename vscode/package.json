@@ -1,8 +1,8 @@
 {
   "name": "olinfo-trainer-companion",
   "displayName": "Olinfo Trainer Companion",
-  "description": "Crea progetti locali a partire dai problemi di training.olinfo.it.",
-  "version": "0.6.1",
+  "description": "Scegli un problema su Training Olinfo, ricevi suggerimenti personalizzati e invia la soluzione da VS Code.",
+  "version": "0.7.0",
   "publisher": "olinfo-trainer-companion",
   "repository": {
     "type": "git",

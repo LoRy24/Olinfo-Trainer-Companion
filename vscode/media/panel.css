@@ -7,8 +7,16 @@ section { padding: 16px; border: 1px solid var(--vscode-panel-border, var(--vsco
 button, input, select { font: inherit; }
 input, select { width: 100%; min-width: 0; min-height: 30px; padding: 5px 8px; border: 1px solid var(--vscode-input-border, var(--vscode-panel-border)); border-radius: 4px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); }
 select { color: var(--vscode-dropdown-foreground); background: var(--vscode-dropdown-background); }
-select[size] { display: block; margin-top: 8px; padding: 3px; }
-select[size] option { padding: 4px 5px; overflow: hidden; text-overflow: ellipsis; }
+#results { margin-top: 8px; max-height: 16em; overflow-y: auto; border-radius: 4px; background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground); }
+#results label { display: flex; position: relative; align-items: center; gap: 8px; margin: 0; padding: 6px 8px; cursor: pointer; }
+#results label:hover { background: var(--vscode-list-hoverBackground); }
+#results label:has(:checked) { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+#results label:has(:focus-visible) { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+.task-name { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.task-badge { border-radius: 5px; background: var(--grade); color: #121b29; font-weight: 600; font-variant-numeric: tabular-nums; padding: 1px 6px; }
+.actions.catalog-actions { margin-top: 8px; }
+#suggest { flex: 1; white-space: normal; }
+#reason { color: var(--vscode-descriptionForeground); }
 button { border: 1px solid var(--vscode-button-border, transparent); border-radius: 4px; padding: 5px 12px; min-height: 30px; white-space: nowrap; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
 button:hover:enabled { background: var(--vscode-button-hoverBackground); }
 button.secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }

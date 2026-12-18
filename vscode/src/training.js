@@ -3,6 +3,7 @@ const { unzipSync } = require('fflate');
 const fs = require('node:fs');
 const path = require('node:path');
 const { taskId, isTerry, shortTaskId } = require('./project-link');
+const { accountUsername, scoreColor } = require('./account');
 
 const source = typeof CATALOG_PROPERTIES === 'undefined'
   ? fs.readFileSync(path.join(__dirname, '../../shared/catalog.properties'), 'utf8')
@@ -18,6 +19,12 @@ const archiveLimit = 24 * 1024 * 1024;
 const assetLimit = 4 * 1024 * 1024;
 const pdfLimit = 32 * 1024 * 1024;
 
+function searchPath(query, page, regional) {
+  const text = query.trim();
+  const search = new URLSearchParams({ search: regional ? shortTaskId(text) : text });
+  return '/tasks/' + (regional ? 'terry/' : '') + page + '?' + search;
+}
+
 function searchPage(html, page, regional = false) {
   const $ = load(html);
   const tasks = new Map();
@@ -25,11 +32,23 @@ function searchPage(html, page, regional = false) {
   for (const link of $('a[href]')) {
     const href = $(link).attr('href');
     const id = href.startsWith('/task/') && href.slice(6);
-    const title = $(link).text().trim();
-    if (id && taskId.test(id) && isTerry(id) === regional && title) tasks.set(id, { id, title });
     if (href.split('?')[0] === '/tasks/' + (regional ? 'terry/' : '') + (page + 1)) hasNext = true;
+    if (!id || !taskId.test(id) || isTerry(id) !== regional) continue;
+    // Difficulty stars are colored too. Only the trailing score span belongs to the user.
+    const badge = $(link).children('span').last();
+    const color = badge.attr('class')?.match(/\bbg-(red|orange|yellow|lime|green)-400\b/)?.[1];
+    const match = /^(\d{1,9})(?:\s*\/\s*([1-9]\d{0,8}))?$/.exec(badge.text().trim());
+    const task = { id };
+    if (match && (color || badge.hasClass('rounded-lg'))) {
+      task.score = Number(match[1]);
+      task.maxScore = Number(match[2] ?? 100);
+      task.color = color ?? scoreColor(100 * task.score / task.maxScore);
+      badge.remove();
+    }
+    task.title = $(link).text().trim();
+    if (task.title) tasks.set(id, task);
   }
-  return { tasks: [...tasks.values()], hasNext };
+  return { tasks: [...tasks.values()], hasNext, username: accountUsername($) };
 }
 
 function taskPage(html, id) {
@@ -175,9 +194,7 @@ class TrainingClient {
   }
 
   async search(query, page = 1, regional = false) {
-    const text = query.trim();
-    const search = new URLSearchParams({ search: regional ? shortTaskId(text) : text });
-    const html = await this.read('/tasks/' + (regional ? 'terry/' : '') + page + '?' + search, assetLimit);
+    const html = await this.read(searchPath(query, page, regional), assetLimit);
     return searchPage(html.toString('utf8'), page, regional);
   }
 
@@ -249,4 +266,4 @@ class TrainingClient {
   }
 }
 
-module.exports = { TrainingClient, searchPage, taskPage, languageLabel, statementPath, isHeader, samplePair, codeLanguage, sampleInfo };
+module.exports = { TrainingClient, searchPath, searchPage, taskPage, languageLabel, statementPath, isHeader, samplePair, codeLanguage, sampleInfo };

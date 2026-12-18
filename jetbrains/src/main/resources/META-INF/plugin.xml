@@ -3,8 +3,8 @@
     <name>Olinfo Trainer Companion</name>
     <vendor url="https://github.com/LoRy24/Olinfo-Trainer-Companion">Olinfo Trainer Companion Contributors</vendor>
     <description><![CDATA[
-        Cerca un problema di training.olinfo.it e crea una cartella di lavoro con
-        i sorgenti, gli allegati disponibili e il PDF nella lingua scelta.
+        Consulta i tuoi punteggi su Training Olinfo, scegli un problema dal catalogo
+        o dai suggerimenti personalizzati e invia la soluzione direttamente dall’IDE.
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>

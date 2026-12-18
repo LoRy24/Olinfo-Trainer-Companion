@@ -5,6 +5,7 @@ const { LoginRequired, SubmissionClient, origin, terryId } = require('./submissi
 const { TerryClient } = require('./terry-client');
 const { runTerry } = require('./terry-runner');
 const { scoreColor } = require('./account');
+const { catalog } = require('./catalog');
 const { TrainingClient, taskPage, languageLabel } = require('./training');
 
 const palette = { red: '#f87171', orange: '#fb923c', yellow: '#facc15', lime: '#a3e635', green: '#4ade80' };
@@ -13,7 +14,7 @@ const key = 'olinfo.training.session';
 const historyPath = link => origin + '/task/' + link.task + '/submissions';
 const errorMessage = error => error instanceof Error ? error.message : 'Operazione non riuscita.';
 
-function registerSubmissions(context, onChange, openAccount) {
+function registerSubmissions(context, onChange, openAccount, onSessionChange) {
   const api = new SubmissionClient();
   const training = new TrainingClient();
   const terry = new TerryClient(api, (url, limit) => training.read(url, limit));
@@ -331,6 +332,7 @@ function registerSubmissions(context, onChange, openAccount) {
       nextAccount = 0;
       cachedSession = undefined;
       account = undefined;
+      onSessionChange();
       publish();
       if (accountVisible) void refreshAccount(true);
       void refresh(true);
@@ -339,6 +341,7 @@ function registerSubmissions(context, onChange, openAccount) {
   activeRoot = rootFolder()?.uri.fsPath;
   void refresh(true);
   return {
+    async catalog(options) { return catalog(api, await context.secrets.get(key), options); },
     setAccountVisible(visible) { accountVisible = visible; if (visible) void refreshAccount(true); },
     async open(kind, id) {
       if (kind === 'profile' && account?.username) {

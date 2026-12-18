@@ -99,6 +99,9 @@ test('catalogo reale, PDF italiano e inglese, grader e ZIP', { skip: process.env
   const program = await createProject(client, await client.details('easy2'), 'cpp', 'it-IT', folder, 'programma');
   assert.equal(program.solutionName, 'easy2.cpp');
   await assert.rejects(fs.stat(path.join(program.target, 'grader.cpp')), { code: 'ENOENT' });
+  const terry = await createProject(client, await client.details('terry/download'), 'cpp', 'original', folder, 'terry');
+  assert.ok((await fs.stat(path.join(terry.target, 'Input', 'input.txt'))).size > 0);
+  assert.match(await fs.readFile(path.join(terry.target, 'Input', 'output.txt'), 'utf8'), /Case #1:/);
   const missing = await client.details('oii_z');
   assert.equal(missing.options.find(item => item.id === 'cpp').grader, undefined);
 });

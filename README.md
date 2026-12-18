@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/branding/readme-banner.png" alt="Olinfo Trainer Companion" width="720">
+  <img src="docs/branding/trainer.svg" alt="Olinfo Trainer Companion per VS Code e JetBrains" width="100%">
 </h1>
 
 <p align="center">
@@ -10,7 +10,19 @@
 
 Crea progetti per [Training Olinfo](https://training.olinfo.it/) in **VS Code**, **CLion**, **IntelliJ IDEA** e **PyCharm**. Scarica testo e sorgenti, invia la soluzione e segui la valutazione dall’IDE.
 
-[Scarica l’ultima release](https://github.com/LoRy24/Olinfo-Trainer-Companion/releases/latest)
+<p align="center">
+  <a href="https://github.com/LoRy24/Olinfo-Trainer-Companion/releases/latest"><strong>Scarica l’ultima release</strong></a>
+  · <a href="#installazione">Installazione</a>
+  · <a href="docs/USO.md">Guida all’uso</a>
+</p>
+
+## Scegli il prossimo problema
+
+Apri **Olinfo Trainer → Nuovo problema**, scegli il formato e premi **Accedi**. Il badge colorato accanto al titolo mostra il tuo miglior punteggio. **0 pt** indica un problema già provato. Se non hai mai inviato una soluzione, la riga resta senza badge.
+
+![Esempio di catalogo con punteggi e suggerimento per riprendere un problema da 80 punti](docs/branding/catalog.svg)
+
+Con **Suggerisci un problema** il plugin usa i tuoi punti, i problemi risolti e i tentativi precedenti per scegliere un esercizio nel formato selezionato. Puoi chiedere un altro suggerimento o cercare per titolo e identificativo. [Come funziona la scelta](docs/USO.md#catalogo-e-suggerimenti)
 
 ## Installazione
 
@@ -36,7 +48,7 @@ https://github.com/LoRy24/Olinfo-Trainer-Companion/releases/latest/download/upda
 
 ## Crea un progetto
 
-Apri **Olinfo Trainer → Nuovo problema**, scegli il formato e cerca per nome o identificativo. Il progetto contiene il testo, `input.txt`, `output.txt`, `olinfo.xml`, il sorgente e gli eventuali allegati pubblici. [Dettagli sui file generati](docs/USO.md)
+Dopo aver selezionato il problema, scegli la lingua del testo, il linguaggio e la cartella di destinazione. **Crea progetto** scarica il testo, il sorgente e gli allegati disponibili e crea `olinfo.xml` per collegare la cartella a Training. [Dettagli sui file generati](docs/USO.md#file-del-progetto)
 
 ![Catalogo di Training Olinfo e creazione di un progetto in CLion](docs/screenshots/clion-nuovo-problema.png)
 

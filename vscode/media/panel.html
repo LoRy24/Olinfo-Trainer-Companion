@@ -26,8 +26,12 @@
         <input id="query" type="search" placeholder="Titolo o identificativo" maxlength="200">
         <button type="submit">Cerca</button>
       </form>
-      <label for="results" class="sr-only">Problemi trovati</label>
-      <select id="results" size="7"></select>
+      <div class="actions catalog-actions">
+        <button type="button" class="secondary" id="suggest">Suggerisci un problema</button>
+        <button type="button" class="secondary" id="catalog-login" hidden>Accedi</button>
+      </div>
+      <div id="results" role="radiogroup" aria-label="Problemi trovati"></div>
+      <p id="reason" role="status" hidden></p>
       <div class="pagination">
         <button type="button" class="secondary" id="previous" disabled>Indietro</button>
         <span id="search-status" role="status"></span>

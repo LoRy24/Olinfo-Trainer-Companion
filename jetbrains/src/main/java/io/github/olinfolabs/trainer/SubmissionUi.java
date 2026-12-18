@@ -31,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.awt.Component;
 import javax.swing.JComponent;
+import javax.swing.SwingUtilities;
 import javax.swing.Action;
 import javax.swing.AbstractAction;
 import java.awt.image.BufferedImage;
@@ -45,6 +46,19 @@ import java.util.function.Consumer;
 @Service(Service.Level.PROJECT)
 public final class SubmissionUi implements Disposable {
     private static final CredentialAttributes SESSION = new CredentialAttributes("Olinfo Trainer Companion / training.olinfo.it");
+    private static final CopyOnWriteArrayList<Runnable> sessionListeners = new CopyOnWriteArrayList<>();
+
+    static void onSessionChange(Disposable lifetime, Runnable listener) {
+        sessionListeners.add(listener);
+        Disposer.register(lifetime, () -> sessionListeners.remove(listener));
+    }
+
+    static String session() { return PasswordSafe.getInstance().getPassword(SESSION); }
+
+    private static void storeSession(String session) {
+        PasswordSafe.getInstance().setPassword(SESSION, session);
+        SwingUtilities.invokeLater(() -> sessionListeners.forEach(Runnable::run));
+    }
 
     private record Pending(String task, String id, String session, long until) {}
     private record TerrySubmission(String id, TerryClient.Report report) {}
@@ -252,15 +266,9 @@ public final class SubmissionUi implements Disposable {
 
     private void promptLogin(Consumer<String> continuation) {
         if (working) return;
-        String username = Messages.showInputDialog(project, "Username o email di Training Olinfo", "Accedi a Training Olinfo", null);
-        if (username == null || username.isBlank()) return;
-        String password = Messages.showPasswordDialog(project, "Password di Training Olinfo", "Accedi a Training Olinfo", null);
-        if (password == null || password.isEmpty()) return;
-        run("Accesso a Training Olinfo", () -> {
-            String session = api.login(username.strip(), password);
-            PasswordSafe.getInstance().setPassword(SESSION, session);
-            return session;
-        }, session -> {
+        var operation = loginOperation(project, api);
+        if (operation == null) return;
+        run("Accesso a Training Olinfo", operation, session -> {
             pending = null;
             needsLogin = false;
             resetAccount();
@@ -268,9 +276,21 @@ public final class SubmissionUi implements Disposable {
         });
     }
 
+    static Callable<String> loginOperation(Project project, SubmissionClient api) {
+        String username = Messages.showInputDialog(project, "Username o email di Training Olinfo", "Accedi a Training Olinfo", null);
+        if (username == null || username.isBlank()) return null;
+        String password = Messages.showPasswordDialog(project, "Password di Training Olinfo", "Accedi a Training Olinfo", null);
+        if (password == null || password.isEmpty()) return null;
+        return () -> {
+            String session = api.login(username.strip(), password);
+            storeSession(session);
+            return session;
+        };
+    }
+
     void logout() {
         run("Uscita da Olinfo", () -> {
-            PasswordSafe.getInstance().setPassword(SESSION, null);
+            storeSession(null);
             return null;
         }, ignored -> {
             pending = null;

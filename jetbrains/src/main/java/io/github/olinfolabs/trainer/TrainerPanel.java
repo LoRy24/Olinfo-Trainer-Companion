@@ -20,6 +20,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -41,11 +42,18 @@ final class TrainerPanel implements Disposable {
     private final Consumer<Path> onCreated;
     private final boolean ownsLocation;
     private final TrainingClient client = new TrainingClient();
+    private final SubmissionClient api = new SubmissionClient();
     private final ComboBox<String> catalogFormat = new ComboBox<>(new String[]{"Nazionali, OIS e altri", "Territoriali"});
     private final JBTextField query = new JBTextField();
     private final JButton search = new JButton("Cerca");
+    private final JButton suggest = new JButton("Suggerisci un problema");
+    private final JButton login = new JButton("Accedi");
+    private final JBTextArea reason = statusArea();
+    private String previousSuggestion;
     private final DefaultListModel<TrainingClient.Task> results = new DefaultListModel<>();
-    private final JBList<TrainingClient.Task> list = new JBList<>(results);
+    private final JBList<TrainingClient.Task> list = new JBList<>(results) {
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+    };
     private final JButton previous = new JButton("Indietro");
     private final JButton next = new JButton("Avanti");
     private final JBLabel pageStatus = new JBLabel();
@@ -95,6 +103,15 @@ final class TrainerPanel implements Disposable {
         list.getAccessibleContext().setAccessibleName("Problemi trovati");
         query.addActionListener(event -> searchFirstPage());
         search.addActionListener(event -> searchFirstPage());
+        suggest.addActionListener(event -> {
+            query.setText("");
+            search("", 1, true);
+        });
+        login.addActionListener(event -> login());
+        SubmissionUi.onSessionChange(this, () -> {
+            previousSuggestion = null;
+            if (!disposed && !creating) searchFirstPage();
+        });
         catalogFormat.addActionListener(event -> searchFirstPage());
         previous.addActionListener(event -> search(activeQuery, page - 1));
         next.addActionListener(event -> search(activeQuery, page + 1));
@@ -130,13 +147,17 @@ final class TrainerPanel implements Disposable {
         var catalog = section("Catalogo");
         add(catalog, field("Formato", catalogFormat));
         add(catalog, inline(query, search));
+        login.setVisible(false);
+        add(catalog, inline(suggest, login));
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setVisibleRowCount(7);
-        list.setPrototypeCellValue(new TrainingClient.Task("id", "Problema Olinfo"));
+        configureRows();
         var resultPane = new JBScrollPane(list);
         resultPane.setPreferredSize(new Dimension(0, JBUI.scale(158)));
         resultPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, JBUI.scale(158)));
         add(catalog, resultPane);
+        reason.setVisible(false);
+        add(catalog, reason);
         var paging = new JPanel(new BorderLayout(JBUI.scale(6), 0));
         pageStatus.setHorizontalAlignment(JBLabel.CENTER);
         paging.add(previous, BorderLayout.WEST);
@@ -170,6 +191,43 @@ final class TrainerPanel implements Disposable {
         body.add(settings);
         body.add(Box.createVerticalGlue());
         return new JBScrollPane(body, JBScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JBScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+    }
+
+    private void configureRows() {
+        var renderer = new DefaultListCellRenderer();
+        renderer.putClientProperty("html.disable", true);
+        var badge = new JBLabel();
+        badge.setOpaque(true);
+        badge.setForeground(new java.awt.Color(0x121b29));
+        badge.setBorder(JBUI.Borders.empty(1, 6));
+        var row = inline(renderer, badge);
+        row.setBorder(JBUI.Borders.empty(2, 4));
+        list.setCellRenderer((source, task, index, selected, focused) -> {
+            renderer.getListCellRendererComponent(source, task, index, selected, focused);
+            row.setBackground(renderer.getBackground());
+            var score = task.badge();
+            badge.setVisible(score != null);
+            if (score != null) {
+                badge.setBackground(AccountData.color(score.color()));
+                badge.setText(score.score() + (ProjectLink.isTerry(task.id()) ? "/" + score.maxScore() : " pt"));
+            }
+            row.getAccessibleContext().setAccessibleName(task + (score == null ? "" : " · " + badge.getText()));
+            return row;
+        });
+    }
+
+    private void login() {
+        if (project != null) {
+            project.getService(SubmissionUi.class).login();
+            return;
+        }
+        var operation = SubmissionUi.loginOperation(null, api);
+        if (operation == null) return;
+        login.setEnabled(false);
+        background(operation, ignored -> login.setEnabled(true), error -> {
+            login.setEnabled(true);
+            taskStatus.setText(error);
+        });
     }
 
     private static final class ScrollableForm extends JPanel implements Scrollable {
@@ -229,6 +287,10 @@ final class TrainerPanel implements Disposable {
     void searchFirstPage() { search(query.getText(), 1); }
 
     private void search(String text, int requestedPage) {
+        search(text, requestedPage, false);
+    }
+
+    private void search(String text, int requestedPage, boolean suggestion) {
         activeQuery = text;
         page = requestedPage;
         searching = true;
@@ -237,15 +299,24 @@ final class TrainerPanel implements Disposable {
         boolean regional = catalogFormat.getSelectedIndex() == 1;
         results.clear();
         selectTask();
-        pageStatus.setText("Ricerca in corso…");
+        reason.setVisible(false);
+        pageStatus.setText(suggestion ? "Scelta in corso…" : "Ricerca in corso…");
         pageStatus.setToolTipText(null);
         updateControls();
-        background(() -> client.search(text, requestedPage, regional), result -> {
+        String previousId = previousSuggestion;
+        background(() -> {
+            var catalog = new Catalog(api, SubmissionUi.session());
+            return suggestion ? catalog.suggest(regional, previousId) : catalog.search(text, requestedPage, regional);
+        }, result -> {
             if (request != searchId) return;
             searching = false;
             hasNext = result.hasNext();
             results.addAll(result.tasks());
-            pageStatus.setText(results.isEmpty() ? "Nessun problema trovato" : "Pagina " + requestedPage);
+            login.setVisible(result.username() == null);
+            reason.setText(result.reason());
+            reason.setVisible(result.reason() != null);
+            if (suggestion && !results.isEmpty()) previousSuggestion = results.get(0).id();
+            pageStatus.setText(results.isEmpty() ? "Nessun problema trovato" : suggestion ? "Suggerito" : "Pagina " + requestedPage);
             if (results.size() == 1) list.setSelectedIndex(0);
             updateControls();
         }, error -> {
@@ -342,6 +413,7 @@ final class TrainerPanel implements Disposable {
         query.setEnabled(!creating);
         catalogFormat.setEnabled(!creating);
         search.setEnabled(!creating);
+        suggest.setEnabled(!creating && !searching);
         previous.setEnabled(!creating && !searching && page > 1);
         next.setEnabled(!creating && !searching && hasNext);
         list.setEnabled(!creating && !searching && !results.isEmpty());

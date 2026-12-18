@@ -47,10 +47,17 @@ final class TrainingClient {
     private static final int ARCHIVE_LIMIT = 24 * 1024 * 1024;
     private static final int PDF_LIMIT = 32 * 1024 * 1024;
 
-    record Task(String id, String title) {
+    private static final Pattern SCORE = Pattern.compile("(\\d{1,9})(?:\\s*/\\s*([1-9]\\d{0,8}))?");
+
+    record Badge(int score, int maxScore, String color) {
+        double fraction() { return (double) score / maxScore; }
+    }
+    record Task(String id, String title, Badge badge) {
+        Task(String id, String title) { this(id, title, null); }
+        boolean unsolved() { return badge == null || badge.score() < badge.maxScore(); }
         @Override public String toString() { return title + " · " + id; }
     }
-    record SearchPage(List<Task> tasks, boolean hasNext) {}
+    record SearchPage(List<Task> tasks, boolean hasNext, String username, String reason) {}
     record Asset(String name, String url, String group, byte[] data) {}
     record Selection(String id, String label) {
         @Override public String toString() { return label; }
@@ -103,10 +110,13 @@ final class TrainingClient {
     }
 
     SearchPage search(String query, int page, boolean regional) throws IOException {
+        return searchPage(html(searchPath(query, page, regional), "it-IT"), page, regional);
+    }
+
+    static String searchPath(String query, int page, boolean regional) {
         String text = query.strip();
-        String location = "/tasks/" + (regional ? "terry/" : "") + page
+        return "/tasks/" + (regional ? "terry/" : "") + page
                 + "?search=" + URLEncoder.encode(regional ? ProjectLink.shortTaskId(text) : text, StandardCharsets.UTF_8);
-        return searchPage(html(location, "it-IT"), page, regional);
     }
 
     static SearchPage searchPage(String html, int page) {
@@ -117,15 +127,31 @@ final class TrainingClient {
         Map<String, Task> tasks = new LinkedHashMap<>();
         boolean hasNext = false;
         String next = "/tasks/" + (regional ? "terry/" : "") + (page + 1);
-        for (Element link : Jsoup.parse(html).select("a[href]")) {
+        var document = Jsoup.parse(html);
+        for (Element link : document.select("a[href]")) {
             String url = link.attr("href");
             String id = url.startsWith("/task/") ? url.substring(6) : "";
             if (ProjectLink.TASK_ID.matcher(id).matches() && ProjectLink.isTerry(id) == regional && !link.text().isBlank()) {
-                tasks.put(id, new Task(id, link.text()));
+                Badge badge = extractBadge(link);
+                if (!link.text().isBlank()) tasks.put(id, new Task(id, link.text(), badge));
             }
             if (url.equals(next) || url.startsWith(next + "?")) hasNext = true;
         }
-        return new SearchPage(List.copyOf(tasks.values()), hasNext);
+        return new SearchPage(List.copyOf(tasks.values()), hasNext, AccountData.username(document), null);
+    }
+
+    private static Badge extractBadge(Element link) {
+        // The colored stars inside the difficulty indicator are not a score.
+        var span = link.select("> span").last();
+        if (span == null) return null;
+        var match = SCORE.matcher(span.text());
+        var grade = SubmissionClient.GRADE_COLOR.matcher(span.className());
+        String color = grade.find() ? grade.group(1) : null;
+        if (!match.matches() || color == null && !span.hasClass("rounded-lg")) return null;
+        span.remove();
+        int score = Integer.parseInt(match.group(1));
+        int max = match.group(2) == null ? 100 : Integer.parseInt(match.group(2));
+        return new Badge(score, max, AccountData.scoreColor((int) (score * 100.0 / max), color));
     }
 
     static TaskPage taskPage(String html) throws IOException {

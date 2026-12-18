@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="280" viewBox="0 0 1080 280" role="img" aria-labelledby="title">
+  <title id="title">Esempio di catalogo con punteggi e suggerimento per un problema da completare</title>
+  <rect width="1080" height="280" rx="22" fill="#0c192d"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <g transform="translate(30 28)">
+      <rect width="504" height="224" rx="14" fill="#15263e" stroke="#30455e"/>
+      <path d="M22 56h460M22 168h460" stroke="#2b405b"/>
+      <rect y="112" width="504" height="56" fill="#203f53"/>
+      <g fill="#e1edff" font-size="21">
+        <text x="24" y="36">Trova il massimo</text>
+        <text x="24" y="92">Biglietti a Milano</text>
+        <text x="24" y="148">La congettura di Collatz</text>
+        <text x="24" y="204">Truffa al sushi</text>
+      </g>
+      <rect x="389" y="11" width="93" height="34" rx="8" fill="#4ade80"/>
+      <rect x="389" y="67" width="93" height="34" rx="8" fill="#f87171"/>
+      <rect x="389" y="123" width="93" height="34" rx="8" fill="#a3e635"/>
+      <g fill="#101c2c" font-size="19" font-weight="700" text-anchor="middle">
+        <text x="436" y="35">100 pt</text>
+        <text x="436" y="91">0 pt</text>
+        <text x="436" y="147">80 pt</text>
+      </g>
+    </g>
+    <g stroke="#5eead4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M538 168h36q14 0 14-14v-28q0-14 14-14h28m-10-10 10 10-10 10"/>
+      <circle cx="538" cy="168" r="5" fill="#5eead4"/>
+    </g>
+    <g transform="translate(664 49)">
+      <path d="m12 0 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#5eead4"/>
+      <text x="38" y="20" font-size="17" font-weight="700" letter-spacing="2" fill="#5eead4">PROBLEMA SUGGERITO</text>
+      <text y="74" font-size="29" font-weight="700" fill="#f3f8ff">La congettura di Collatz</text>
+      <text y="112" font-size="20" fill="#b5cbe4">Riparti dal tuo miglior punteggio.</text>
+      <rect y="148" width="368" height="12" rx="6" fill="#30455e"/>
+      <rect y="148" width="294" height="12" rx="6" fill="#a3e635"/>
+    </g>
+  </g>
+</svg>

@@ -28,7 +28,7 @@ final class SubmissionClient {
     private static final Pattern FIELDS = Pattern.compile("\"submissionFormat\"\\s*:\\s*(\\[[^\\]]*])");
     private static final Pattern LANGUAGES = Pattern.compile("\"languages\"\\s*:\\s*(\\{[^{}]*})");
     private static final Pattern GUIDELINES = Pattern.compile("\"guidelinesAccepted\"\\s*:\\s*true\\b");
-    private static final Pattern GRADE_COLOR = Pattern.compile("\\bbg-(red|orange|yellow|lime|green)-400\\b");
+    static final Pattern GRADE_COLOR = Pattern.compile("\\bbg-(red|orange|yellow|lime|green)-400\\b");
     static final Pattern TERRY_ID = Pattern.compile("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", Pattern.CASE_INSENSITIVE);
     static final Pattern TERRY_SCORE = Pattern.compile("(\\d{1,9})\\s*/\\s*(\\d{1,9})");
     private static final Gson GSON = new Gson();

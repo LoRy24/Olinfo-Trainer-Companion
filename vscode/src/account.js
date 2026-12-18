@@ -11,7 +11,7 @@ function scoreColor(score) {
 }
 
 function accountUsername(html) {
-  const $ = load(html);
+  const $ = typeof html === 'string' ? load(html) : html;
   const links = $('.navbar a[href^="/user/"], [class*="_navbar"] a[href^="/user/"], nav a[href^="/user/"]');
   for (const link of links) {
     const candidate = $(link).attr('href').slice('/user/'.length);

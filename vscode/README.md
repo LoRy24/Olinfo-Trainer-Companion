@@ -2,7 +2,9 @@
 
 Apri **Olinfo Trainer → Nuovo problema** nella barra laterale. Cerca un problema su [Training Olinfo](https://training.olinfo.it/), scegli la lingua del testo, il linguaggio, il nome del progetto e la cartella di destinazione.
 
-La scheda crea una nuova cartella con il testo (`testo.pdf` o `testo.md`), `input.txt`, `output.txt`, il sorgente e gli eventuali allegati per il linguaggio scelto. I file di input e output vengono precompilati quando Training pubblica esempi riconoscibili. Scegli **Apri cartella** al termine per aprire il progetto in una nuova finestra.
+Premi **Accedi** per vedere il miglior punteggio accanto a ogni problema già provato, compresi quelli da zero punti. **Suggerisci un problema** usa i tuoi punti e i problemi risolti per proporti un esercizio nuovo o da completare nel formato scelto.
+
+La scheda crea una nuova cartella con il testo (`testo.pdf` o `testo.md`), `olinfo.xml`, il sorgente e gli eventuali allegati per il linguaggio scelto. Gli esempi riconosciuti vengono salvati in `Input/`. Scegli **Apri cartella** al termine per aprire il progetto in una nuova finestra.
 
 Per un problema C++ autonomo senza template pubblico, l’estensione genera `<id_problema>.cpp` con `int main()`.
 

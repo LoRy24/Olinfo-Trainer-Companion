@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="320" viewBox="0 0 1080 320" role="img" aria-labelledby="title">
+  <title id="title">Olinfo Trainer Companion per VS Code e JetBrains</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".5">
+      <stop stop-color="#0b162b"/><stop offset="1" stop-color="#123750"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#abe9fc" opacity=".22"/>
+    </pattern>
+    <linearGradient id="mint">
+      <stop stop-color="#5eead4"/><stop offset="1" stop-color="#a7f3a5"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1080" height="320" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)" font-family="Segoe UI,Arial,sans-serif">
+    <rect width="1080" height="320" fill="url(#sky)"/>
+    <path d="M470 0H1080V320H400Z" fill="url(#grid)"/>
+    <g fill="none" stroke="#387291" stroke-width="2">
+      <path d="M519 332v-66l94-94V84l91-91M561 332v-60l87-87V97l110-110M900 323v-91l120-120V55l76-76M950 336V225l152-152"/>
+      <circle cx="613" cy="84" r="7" fill="#0e243a"/><circle cx="1020" cy="112" r="7" fill="#0e243a"/>
+    </g>
+    <g transform="translate(55 48)">
+      <path d="M13 1 1 13l12 12M83 1l12 12-12 12" fill="none" stroke="#c4d2ec" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="30" cy="13" r="6" fill="#4ade80"/><circle cx="48" cy="13" r="6" fill="#fff1cb"/><circle cx="66" cy="13" r="6" fill="#fb7185"/>
+      <text x="116" y="20" fill="#c4d2ec" font-size="18" font-weight="600" letter-spacing="2">VS CODE  ·  JETBRAINS</text>
+      <g font-size="70" font-weight="700" letter-spacing="-2">
+        <text y="107" fill="#f3f8ff">Olinfo Trainer</text>
+        <text y="180" fill="url(#mint)">Companion</text>
+      </g>
+      <text y="226" fill="#c4d2ec" font-size="23">Dal primo problema all’invio, nel tuo IDE.</text>
+    </g>
+    <g transform="translate(666 50)">
+      <rect x="6" y="12" width="312" height="211" rx="18" fill="#020c1d" opacity=".42"/>
+      <rect width="312" height="211" rx="18" fill="#101e34" stroke="#48718c" stroke-width="2"/>
+      <g fill="#84a3bf"><circle cx="25" cy="23" r="4"/><circle cx="40" cy="23" r="4"/><circle cx="55" cy="23" r="4"/></g>
+      <text x="288" y="29" fill="#b5cbe4" text-anchor="end" font-family="Consolas,monospace" font-size="17">soluzione.cpp</text>
+      <path stroke="#30455e" stroke-width="2" d="M0 46H312"/>
+      <g fill="none" stroke-linecap="round" stroke-width="9">
+        <path d="M27 72h38M48 124h56M48 150h32" stroke="#c4b5fd"/>
+        <path d="M83 72h72M27 98h20M122 124h85M27 177h14" stroke="#60d9cb"/>
+        <path d="M65 98h41M226 124h31M97 150h40" stroke="#8ba9ce"/>
+        <path d="M123 98h66M156 150h27" stroke="#fbbf67"/>
+      </g>
+      <g transform="translate(191 157)">
+        <rect x="-5" y="-5" width="178" height="73" rx="18" fill="#142f46"/>
+        <rect width="168" height="63" rx="14" fill="url(#mint)"/>
+        <path d="m19 32 10 10 19-22" fill="none" stroke="#0c382f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="64" y="42" font-size="30" font-weight="700" fill="#0c382f">100 pt</text>
+      </g>
+    </g>
+  </g>
+</svg>

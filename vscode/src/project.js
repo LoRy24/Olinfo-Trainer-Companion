@@ -1,6 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { isHeader, samplePair, codeLanguage, sampleInfo } = require('./training');
+const { isHeader, codeLanguage, sampleInfo } = require('./training');
 const { projectXml, shortTaskId, extensions } = require('./project-link');
 
 const native = new Set(['c', 'cpp']);
@@ -93,7 +93,7 @@ async function createProject(client, details, language, locale, parent, name) {
 
   // Scarica tutti i file nel linguaggio scelto e tutti i .txt/.in/.out
   for (const file of details.files) {
-    if (content.has(file.name) || file.name === 'olinfo.xml' || /^(?:input|output)\.txt$/i.test(file.name)) continue;
+    if (content.has(file.name) || file.name === 'olinfo.xml') continue;
     if (!/^[a-z0-9_][a-z0-9_.-]*$/i.test(file.name)) continue;
     const sameLanguage = language !== 'output' && codeLanguage(file.name) === language;
     if (sameLanguage || sampleInfo(file.name) || /\.txt$/i.test(file.name)) {
@@ -102,8 +102,7 @@ async function createProject(client, details, language, locale, parent, name) {
     }
   }
 
-
-content.set('olinfo.xml', projectXml({ task: details.id, language, source: solutionName }));
+  content.set('olinfo.xml', projectXml({ task: details.id, language, source: solutionName }));
 
   // mkdir and exclusive writes make the final check safe even across two extension hosts.
   try {

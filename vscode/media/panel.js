@@ -10,6 +10,7 @@ let suggestedName = '';
 let hasNext = false;
 let searching = false;
 let creating = false;
+let previousSuggestion;
 
 function selectTab(tab) {
   const isNew = tab === 'new';
@@ -104,7 +105,9 @@ function status(element, text, error = false) {
 function updateControls() {
   ui.previous.disabled = creating || searching || page <= 1;
   ui.next.disabled = creating || searching || !hasNext;
-  ui.results.disabled = searching || creating || !ui.results.options.length;
+  ui.results.inert = searching || creating;
+  ui.suggest.disabled = searching || creating;
+  ui['catalog-login'].disabled = creating;
   ui.language.disabled = creating || !ui.language.options.length;
   ui.locale.disabled = creating || !ui.locale.options.length;
   ui.create.disabled = creating || !detail || !ui.language.value || !ui.locale.value;
@@ -124,6 +127,29 @@ function updateGraderMessage() {
   ui['grader-status'].hidden = !notes.length;
 }
 
+function addTask(task, selected) {
+  const row = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'radio';
+  input.name = 'problem';
+  input.className = 'sr-only';
+  input.value = task.id;
+  input.checked = selected;
+  const name = document.createElement('span');
+  name.className = 'task-name';
+  name.textContent = row.title = task.title + ' · ' + task.id;
+  row.append(input, name);
+  if (task.score !== undefined) {
+    const badge = document.createElement('span');
+    badge.className = 'task-badge';
+    badge.dataset.color = safeColor(task.color);
+    badge.textContent = task.id.startsWith('terry/') ? task.score + '/' + task.maxScore : task.score + ' pt';
+    badge.title = 'Miglior punteggio';
+    row.append(badge);
+  }
+  ui.results.append(row);
+}
+
 function selectTask() {
   detailsId = ++sequence;
   detail = undefined;
@@ -131,21 +157,23 @@ function selectTask() {
   ui.language.replaceChildren();
   updateGraderMessage();
   updateControls();
-  const id = ui.results.value;
+  const id = ui.results.querySelector(':checked')?.value;
   status(ui['task-status'], id ? 'Caricamento del problema…' : 'Seleziona un problema dal catalogo.');
   if (id) vscode.postMessage({ type: 'details', requestId: detailsId, id });
 }
 
-function search(newQuery, newPage) {
+function search(newQuery, newPage, suggest = false) {
   query = newQuery;
   page = newPage;
   searching = true;
   hasNext = false;
   searchId = ++sequence;
   ui.results.replaceChildren();
+  ui.reason.hidden = true;
   selectTask();
-  status(ui['search-status'], 'Ricerca in corso…');
-  vscode.postMessage({ type: 'search', requestId: searchId, query, page, regional: ui.catalog.value === 'terry' });
+  status(ui['search-status'], suggest ? 'Scelta in corso…' : 'Ricerca in corso…');
+  vscode.postMessage({ type: 'search', requestId: searchId, query, page, regional: ui.catalog.value === 'terry',
+    suggest, previous: previousSuggestion });
 }
 
 ui.search.addEventListener('submit', event => {
@@ -153,6 +181,11 @@ ui.search.addEventListener('submit', event => {
   search(ui.query.value, 1);
 });
 ui.catalog.addEventListener('change', () => search(ui.query.value, 1));
+ui.suggest.addEventListener('click', () => {
+  ui.query.value = '';
+  search('', 1, true);
+});
+ui['catalog-login'].addEventListener('click', () => action('login'));
 ui.previous.addEventListener('click', () => search(query, page - 1));
 ui.next.addEventListener('click', () => search(query, page + 1));
 ui.results.addEventListener('change', selectTask);
@@ -174,6 +207,10 @@ ui.project.addEventListener('submit', event => {
 window.addEventListener('message', event => {
   const message = event.data;
   switch (message.type) {
+    case 'sessionChanged':
+      previousSuggestion = undefined;
+      if (!creating) search(query, 1);
+      break;
     case 'dashboard':
       renderDashboard(message);
       break;
@@ -191,12 +228,14 @@ window.addEventListener('message', event => {
       if (message.requestId !== searchId) return;
       searching = false;
       hasNext = message.hasNext;
-      for (const task of message.tasks) ui.results.add(new Option(task.title + ' · ' + task.id, task.id));
-      status(ui['search-status'], message.tasks.length ? 'Pagina ' + page : 'Nessun problema trovato');
-      if (message.tasks.length === 1) {
-        ui.results.selectedIndex = 0;
-        selectTask();
-      }
+      ui['catalog-login'].hidden = !!message.username;
+      ui.reason.hidden = !message.reason;
+      ui.reason.textContent = message.reason || '';
+      if (message.reason) previousSuggestion = message.tasks[0]?.id;
+      for (const task of message.tasks) addTask(task, message.tasks.length === 1);
+      status(ui['search-status'], !message.tasks.length ? 'Nessun problema trovato'
+        : message.reason ? 'Suggerito' : 'Pagina ' + page);
+      if (message.tasks.length === 1) selectTask();
       break;
     case 'details':
       if (message.requestId !== detailsId) return;

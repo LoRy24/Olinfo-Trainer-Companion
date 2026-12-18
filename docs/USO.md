@@ -1,18 +1,28 @@
 # Usare Olinfo Trainer Companion
 
+## Catalogo e suggerimenti
+
+In **Nuovo problema** seleziona il formato e premi **Accedi**. Ogni ricerca aggiorna i punteggi. Per i Territoriali il badge indica anche il massimo, ad esempio **17/50**. Un badge rosso con **0 pt** distingue un tentativo da un esercizio mai provato.
+
+**Suggerisci un problema** cerca in tutto il formato scelto e apre i dettagli del risultato. Nei problemi nazionali, OIS e simili, il plugin stima la difficoltà dai punti totali e dal numero di problemi risolti. Se la fascia è esaurita, cerca fra gli esercizi più facili rimasti. Per i Territoriali, che non hanno stelle, confronta i risultati in proporzione al punteggio massimo.
+
+In entrambi i formati la scelta esclude i problemi a punteggio pieno. Privilegia un esercizio da completare se il risultato è vicino al massimo, altrimenti propone un problema nuovo quando disponibile. Con più esperienza può proporre anche esercizi con un punteggio parziale più basso. Premi di nuovo il pulsante per cambiare esercizio oppure **Cerca** con il campo vuoto per tornare al catalogo.
+
+Senza accesso puoi scaricare i problemi e ottenere una proposta di partenza. In questo caso il plugin non conosce lo storico e può proporre un problema già risolto.
+
 ## File del progetto
 
 - `testo.pdf` contiene il testo nella lingua scelta, quando Training pubblica la traduzione.
 - `testo.md` contiene il testo originale dei problemi Territoriali.
 - `olinfo.xml` collega la cartella al problema e indica il linguaggio e il sorgente da inviare.
-- `input.txt` e `output.txt` sono sempre presenti. Il plugin li precompila con la prima coppia di esempi riconoscibile negli allegati.
+- In VS Code gli esempi riconosciuti vengono salvati in `Input/` con i nomi originali. Nei progetti JetBrains `input.txt` e `output.txt` si trovano alla radice e contengono la prima coppia di esempi riconoscibile, se disponibile.
 - Il sorgente usa il template pubblico quando disponibile. Per un problema C++ autonomo senza template il plugin genera `<id_problema>.cpp` con `int main()`. I progetti CMS usano `#include <bits/stdc++.h>` e quelli Territoriali usano `#include <iostream>`. Per Java viene conservato il nome del sorgente ufficiale o generato `Main.java`.
 - Il plugin importa grader, stub e header C/C++ riconosciuti quando sono pubblici. Se serve un grader che Training non pubblica, la scheda ti avvisa.
 - I progetti C/C++ autonomi o con grader pubblico includono `CMakeLists.txt`. Il template con `bits/stdc++.h` richiede libstdc++, disponibile ad esempio con GCC o MinGW-w64.
 
 Il catalogo si aggiorna a ogni ricerca. Per i problemi autonomi puoi scegliere C++, C, Python, Java o Pascal. Per quelli con grader, la scelta dipende dagli allegati pubblici. Per i problemi CMS **Solo output**, il plugin scarica il PDF e genera i file di testo.
 
-Esegui i programmi che leggono da `input.txt` e scrivono in `output.txt` dalla cartella del problema. Salva prima il risultato atteso se vuoi conservarlo. Per i problemi con ingresso e uscita standard puoi usare `./solution < input.txt` in Bash.
+Esegui i programmi che leggono da `input.txt` e scrivono in `output.txt` dalla cartella del problema. In VS Code copia prima l’esempio scelto in `input.txt` alla radice. Salva il risultato atteso se vuoi conservarlo. Per i problemi con ingresso e uscita standard puoi usare `./solution < input.txt` in Bash.
 
 ## Invii e account
 

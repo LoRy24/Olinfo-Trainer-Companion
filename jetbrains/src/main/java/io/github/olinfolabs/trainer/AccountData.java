@@ -32,7 +32,10 @@ final class AccountData {
     private AccountData() {}
 
     static String username(String html) {
-        var document = Jsoup.parse(html);
+        return username(Jsoup.parse(html));
+    }
+
+    static String username(Element document) {
         for (Element link : document.select(".navbar a[href^=/user/], [class*=_navbar] a[href^=/user/], nav a[href^=/user/]")) {
             String candidate = link.attr("href").substring("/user/".length());
             if (link.text().equals("Profilo") && USERNAME.matcher(candidate).matches()) return candidate;
