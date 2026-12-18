@@ -1,6 +1,6 @@
 const vscode = require('vscode');
 const path = require('node:path');
-const { isTerry, readProject, readSource } = require('./project-link');
+const { activeFolder, isTerry, readProject, readSource } = require('./project-link');
 const { LoginRequired, SubmissionClient, origin, terryId } = require('./submission-client');
 const { TerryClient } = require('./terry-client');
 const { runTerry } = require('./terry-runner');
@@ -114,8 +114,7 @@ function registerSubmissions(context, onChange, openAccount, onSessionChange) {
   function rootFolder() {
     const editor = vscode.window.activeTextEditor?.document.uri;
     const selected = editor && vscode.workspace.getWorkspaceFolder(editor);
-    const folder = selected || (vscode.workspace.workspaceFolders?.length === 1 && vscode.workspace.workspaceFolders[0]);
-    return folder?.uri.scheme === 'file' ? folder : undefined;
+    return activeFolder(vscode.workspace.workspaceFolders, selected);
   }
 
   async function project() {

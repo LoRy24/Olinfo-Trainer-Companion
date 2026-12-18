@@ -3,12 +3,23 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { projectXml, readProject, readSource } = require('../src/project-link');
+const { activeFolder, projectXml, readProject, readSource } = require('../src/project-link');
 const { SubmissionClient, LoginRequired, submissionList, submitOptions } = require('../src/submission-client');
 const { scoreColor } = require('../src/account');
 
 const fixture = file => fs.readFile(path.join(__dirname, '../../shared/fixtures', file), 'utf8');
 const cookie = '__Secure-better-auth.session_token=mock-token.test%2Bsignature';
+
+test('il catalogo può aprirsi senza una cartella attiva o con più progetti', () => {
+  const first = { uri: { scheme: 'file', fsPath: '/first' } };
+  const second = { uri: { scheme: 'file', fsPath: '/second' } };
+  assert.equal(activeFolder(undefined), undefined);
+  assert.equal(activeFolder([]), undefined);
+  assert.equal(activeFolder([first]), first);
+  assert.equal(activeFolder([first, second]), undefined);
+  assert.equal(activeFolder([first, second], second), second);
+  assert.equal(activeFolder([{ uri: { scheme: 'untitled' } }]), undefined);
+});
 
 test('legge account, avatar e posizione anche a parità di punti su due pagine', async () => {
   const html = await fixture('profile.html');

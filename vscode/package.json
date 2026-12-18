@@ -2,7 +2,7 @@
   "name": "olinfo-trainer-companion",
   "displayName": "Olinfo Trainer Companion",
   "description": "Scegli un problema su Training Olinfo, ricevi suggerimenti personalizzati e invia la soluzione da VS Code.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "publisher": "olinfo-trainer-companion",
   "repository": {
     "type": "git",

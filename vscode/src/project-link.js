@@ -8,6 +8,11 @@ const shortTaskId = task => isTerry(task) ? task.slice(6) : task;
 const extensions = { cpp: ['cpp', 'cc', 'cxx'], c: ['c'], py: ['py'], java: ['java'], pas: ['pas', 'pp'] };
 const maxSource = 100_000;
 
+function activeFolder(folders, selected) {
+  const folder = selected ?? (folders?.length === 1 ? folders[0] : undefined);
+  return folder?.uri.scheme === 'file' ? folder : undefined;
+}
+
 function validate({ task, language, source = '' }) {
   if (!taskId.test(task ?? '') || !(Object.hasOwn(extensions, language) || (language === 'output' && !isTerry(task)))) {
     throw new Error('Problema o linguaggio non valido in olinfo.xml.');
@@ -66,4 +71,4 @@ async function readSource(link) {
   }
 }
 
-module.exports = { projectXml, readProject, readSource, taskId, isTerry, shortTaskId, extensions };
+module.exports = { activeFolder, projectXml, readProject, readSource, taskId, isTerry, shortTaskId, extensions };
